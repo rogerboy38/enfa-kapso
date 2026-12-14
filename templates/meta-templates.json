@@ -1,0 +1,95 @@
+{
+  "_comment": "Meta/WhatsApp templates for enfa_marketplace. Submit via Kapso's Create-or-update-message-template endpoint. ~24h approval. Language es_MX. {{n}} are POSITIONAL body parameters — the order here MUST match bodyParameters in the matching workflow file.",
+
+  "_v2_warning": "REVISED 2026-12-14 against the real schema at 27d29a8. enfa_nueva_carga gained distancia_km and carga and now has SEVEN params (was six); enfa_adjudicacion gained vehiculo and now has FIVE (was four), and its buttons changed from Confirmar/No puedo to a single 'Ver datos de carga'. If you already submitted v1, these supersede it — resubmit.",
+
+  "templates": [
+    {
+      "name": "enfa_nueva_carga",
+      "language": "es_MX",
+      "category": "UTILITY",
+      "_used_by": "W2 enfa-carrier-bid → node 'invitar'",
+      "_params": ["origen", "destino", "distancia_km", "tipo_de_unidad", "carga", "fecha", "fecha_cierre"],
+      "components": [
+        {
+          "type": "HEADER",
+          "format": "TEXT",
+          "text": "Nueva carga disponible"
+        },
+        {
+          "type": "BODY",
+          "text": "Tenemos una carga para ti:\n\n📍 {{1}} → {{2}} ({{3}} km)\n🚛 Unidad: {{4}}\n📦 {{5}}\n📅 Carga: {{6}}\n\nCotizaciones cierran: {{7}}\n\n¿Te interesa? Responde con tu precio.",
+          "example": {
+            "body_text": [["Querétaro, Qro.", "Monterrey, N.L.", "580", "Torton", "18 toneladas, carga seca", "20/12/2026", "18/12/2026"]]
+          }
+        },
+        {
+          "type": "FOOTER",
+          "text": "Responde NO para dejar de recibir cargas"
+        },
+        {
+          "type": "BUTTONS",
+          "buttons": [
+            { "type": "QUICK_REPLY", "text": "Cotizar" },
+            { "type": "QUICK_REPLY", "text": "No disponible" }
+          ]
+        }
+      ]
+    },
+
+    {
+      "name": "enfa_adjudicacion",
+      "language": "es_MX",
+      "category": "UTILITY",
+      "_used_by": "W3 enfa-carrier-award → node 'avisar'",
+      "_params": ["origen", "destino", "tarifa", "fecha", "vehiculo"],
+      "_note": "No confirm/decline buttons — the bid is the commitment (decision 2026-12-14). The single quick reply exists to open the 24h window so the pickup details can be sent as free text; it is not an acceptance gate and the award stands whether or not it is tapped.",
+      "components": [
+        {
+          "type": "HEADER",
+          "format": "TEXT",
+          "text": "¡Ganaste la carga!"
+        },
+        {
+          "type": "BODY",
+          "text": "Se te adjudicó la carga:\n\n📍 {{1}} → {{2}}\n💰 Tarifa: ${{3}} MXN\n📅 Carga: {{4}}\n🚛 Unidad: {{5}}\n\nToca abajo para recibir la dirección, el horario y el contacto de carga.",
+          "example": {
+            "body_text": [["Querétaro, Qro.", "Monterrey, N.L.", "26,800", "20/12/2026", "VEH-0007 · Kenworth T680"]]
+          }
+        },
+        {
+          "type": "BUTTONS",
+          "buttons": [
+            { "type": "QUICK_REPLY", "text": "Ver datos de carga" }
+          ]
+        }
+      ]
+    },
+
+    {
+      "name": "enfa_cotizacion_no_adjudicada",
+      "language": "es_MX",
+      "category": "UTILITY",
+      "_used_by": "NOT a workflow. Sent directly from enfa_marketplace's queued job via the send-message API. See W3's header for why losers get no execution.",
+      "_params": ["origen", "destino"],
+      "components": [
+        {
+          "type": "BODY",
+          "text": "Gracias por cotizar {{1}} → {{2}}. Esta vez la carga se adjudicó a otro transportista.\n\nTe avisamos en cuanto salga otra carga en tu ruta.",
+          "example": {
+            "body_text": [["Querétaro, Qro.", "Monterrey, N.L."]]
+          }
+        }
+      ]
+    }
+  ],
+
+  "_submission_notes": [
+    "Submit all three — ~24h Meta review. The carrier side is dead without enfa_nueva_carga.",
+    "NEVER put precio_cliente, bid position or competitor count in a carrier-facing template (handoff §9.2). enfa_adjudicacion shows tarifa — the carrier's OWN number — which is fine.",
+    "enfa_cotizacion_no_adjudicada deliberately omits the winning price. Publishing the clearing price to losers trains them to bid against it next time.",
+    "The opt-out footer on enfa_nueva_carga must actually be honoured: whatsapp_opt_out on Supplier, AND the fan-out job must filter on it. Writing the field without checking it is worse than not having it.",
+    "Parameters are PRE-FORMATTED STRINGS, not raw values. Format server-side: dates as dd/mm/yyyy, tarifa with thousands separators and no currency symbol (the template supplies the $), distancia_km rounded to whole km, peso rendered in TONNES for display even though peso_kg stores kilograms. The agent must never reformat these.",
+    "fecha_cierre depends on Viaje.fecha_cierre, which VM3 is building. Until it exists, enfa_nueva_carga's {{7}} has nothing to fill it — do not submit with a placeholder that looks like a real date."
+  ]
+}

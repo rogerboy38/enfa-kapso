@@ -1,0 +1,38 @@
+# kapso.yaml — enfa_marketplace WhatsApp project
+#
+# Reconcile against `kapso pull` output before the first push; this file is
+# written from the documented project layout, not from a generated scaffold.
+
+project:
+  name: enfa-marketplace-whatsapp
+
+workflows:
+  - name: enfa-inbound-router
+    path: workflows/enfa-inbound-router
+    # The ONLY workflow with a WhatsApp message trigger.
+    # Kapso allows one active message trigger per number.
+    triggers:
+      - type: whatsapp_message
+        phone_number_id: ${ENV:ENFA_PHONE_NUMBER_ID}
+
+  - name: enfa-carrier-bid
+    path: workflows/enfa-carrier-bid
+    triggers:
+      - type: api
+
+  - name: enfa-carrier-award
+    path: workflows/enfa-carrier-award
+    triggers:
+      - type: api
+
+functions:
+  - name: route-role
+    path: functions/route-role
+    runtime: cloudflare
+    public_endpoint: false
+
+# OPEN — see README: the docs do not say whether ONE workflow can carry message
+# triggers for SEVERAL phone numbers. If it can, this file stays as-is and
+# enfa-inbound-router lists every operator number. If it cannot, W1 must be
+# duplicated per number and `kapso push` becomes a fan-out script.
+# Victoria's §11 check #2 resolves this.

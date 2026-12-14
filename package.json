@@ -1,0 +1,21 @@
+{
+  "name": "enfa-kapso",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kapso workflows for the enfa_marketplace WhatsApp channel (W1 inbound router, W2 carrier bid, W3 carrier award).",
+  "scripts": {
+    "build": "kapso build",
+    "check": "tsc --noEmit",
+    "dry-run": "kapso build && kapso push --dry-run",
+    "deploy": "kapso build && kapso push"
+  },
+  "devDependencies": {
+    "@kapso/workflows": "*",
+    "typescript": "^5.6.0"
+  },
+  "_notes": [
+    "@kapso/workflows is pinned to '*' deliberately — the published version range is not documented. Pin it to the exact version `kapso pull` installs, then commit the lockfile.",
+    "`npm run check` type-checks without building. Expect failures until the builder API is reconciled against `kapso pull` — see README 'API-shape caveat'.",
+    "@kapso/cli is installed globally (`npm i -g @kapso/cli`), not as a devDependency."
+  ]
+}
