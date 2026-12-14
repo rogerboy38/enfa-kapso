@@ -132,7 +132,8 @@ Llama a \`estado_viaje\`. Los estados reales son:
 
 Tradúcelos a lenguaje normal:
   - Abierto → "Pidiendo precios a transportistas"
-  - Cerrado → "Ya cerraron las cotizaciones, estamos eligiendo"
+  - Cerrado → "Entregado y cerrado"
+  Si viene \`cotizaciones_cerradas: true\` con estado Abierto → "Ya cerraron las cotizaciones, estamos eligiendo"
   - Asignado → "Ya tiene transportista asignado"
   - En Transito → "Va en camino"
   - Entregado → "Entregado"
