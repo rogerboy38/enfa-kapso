@@ -123,7 +123,7 @@ export default wf;
  *
  * err: { "error": "no_autorizado" }   ← phone is not the awarded carrier
  *
- * AUTHORIZE SERVER-SIDE. The phone must resolve (via custom_whatsapp) to the
+ * AUTHORIZE SERVER-SIDE. The phone must resolve (via Contact Phone) to the
  * Supplier on Viaje.transportista. Never let the workflow decide who may see a
  * pickup address and a contact's mobile number.
  *

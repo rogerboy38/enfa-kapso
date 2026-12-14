@@ -8,7 +8,7 @@
  * start → seed_vars → identify_contact → route_role → { customer | carrier | unknown }
  *
  * v2 changes:
- *   · identify_contact keys on custom_whatsapp (Data, unique) on Customer/Supplier
+ *   · identify_contact keys on the Contact Phone of a Contact linked to the Customer/Supplier (digits only; custom_whatsapp fallback)
  *   · crear_viaje → cotizar_y_crear_viaje (Cotizacion Flete is the pricing engine)
  *   · buscar_ruta RETIRED — origen/destino are free-text Data, resolved by Google Maps
  *   · registrar_cotizacion gains `vehiculo` (REQUIRED), `precio`→`tarifa`, `notas`→`observaciones`
@@ -126,7 +126,7 @@ wf.addNode("seed_vars", {
   variables: { marketplace_name: "${ENV:ENFA_MARKETPLACE_NAME}" },
 });
 
-// Resolve identity BEFORE any AI runs. Keys on custom_whatsapp (Data, unique)
+// Resolve identity BEFORE any AI runs. Keys on Contact Phone → Contact links
 // on Customer and Supplier — portal.py's session auth cannot be reused here,
 // WhatsApp has no logged-in user.
 wf.addNode("identify_contact", {
@@ -147,8 +147,8 @@ wf.addNode("route_role", {
   decisionType: "function",
   functionName: "route-role",
   conditions: [
-    { label: "customer", description: "custom_whatsapp coincide con un Customer" },
-    { label: "carrier",  description: "custom_whatsapp coincide con un Supplier" },
+    { label: "customer", description: "El teléfono coincide con un Contacto de un Customer" },
+    { label: "carrier",  description: "El teléfono coincide con un Contacto de un Supplier" },
     { label: "unknown",  description: "Teléfono no reconocido" },
   ],
 });
@@ -183,7 +183,7 @@ wf.addNode("unknown_ack", {
   text: "¡Hola! Soy el asistente de fletes. Para cotizar necesito registrarte primero — en un momento te contacta una persona.",
 });
 
-wf.addNode("handoff", { type: "handoff", reason: "Teléfono no registrado (sin custom_whatsapp)" });
+wf.addNode("handoff", { type: "handoff", reason: "Teléfono no registrado (sin Contacto con ese número)" });
 
 wf.addEdge("start", "seed_vars");
 wf.addEdge("seed_vars", "identify_contact");
