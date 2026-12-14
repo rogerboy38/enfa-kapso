@@ -233,7 +233,7 @@ The full contracts are in `HANDOFF_WHATSAPP_INTEGRATION.md` §6 and in the foote
 | `baja_notificaciones` | W1 carrier branch, W2 | **new** — contract below |
 
 Note `aceptar_cotizacion` is a thin phone-auth wrapper: it resolves the phone to a Customer via
-`custom_whatsapp`, checks `Viaje.cliente` ownership, then calls
+its Contact Phone (custom_whatsapp fallback), checks `Viaje.cliente` ownership, then calls
 `CotizacionTransportista.aceptar()` with `ignore_permissions`. **It must not reimplement the
 acceptance logic** — `aceptar()` already rejects the other bids, sets `Asignado`, and creates
 the PO and SO, and `Viaje.validate_asignacion` throws unless `flags.via_aceptar` is set.
