@@ -8,7 +8,8 @@
  *   X-API-Key: <project key>
  *   { "workflow_execution": { "phone_number": "+52...", "phone_number_id": "...",
  *       "variables": { viaje, origen, destino, distancia_km, tipo_de_unidad,
- *                      carga, peso_kg, fecha, fecha_cierre, transportista } } }
+ *                      carga, peso_kg, fecha, fecha_limite_cotizacion,
+ *                      segundos_para_cierre, transportista } } }
  *   → 202 { "data": { "id": "<uuid>", ... } }   ← persist as kapso_execution_id
  *
  * Viaje is NOT submittable, so there is no on_submit. The fan-out hangs off
@@ -27,7 +28,9 @@ import { CARRIER_AGENT_PROMPT_ES } from "../../prompts/carrier-agent.es";
 
 const MODEL = process.env.ENFA_PROVIDER_MODEL_ID!;
 const ENFA = "${ENV:ENFA_BASE_URL}";
-const AUTH = { "X-API-Key": "${ENV:ENFA_API_KEY}", "Content-Type": "application/json" };
+// K3: token of the dedicated API user (role "ENFA WhatsApp Bot"): ENFA_API_TOKEN = "<api_key>:<api_secret>".
+// If ENFA Settings.whatsapp_secreto_firma is set, each call also needs X-ENFA-Timestamp + X-ENFA-Signature.
+const AUTH = { "Authorization": "token ${ENV:ENFA_API_TOKEN}", "Content-Type": "application/json" };
 
 const api = (name: string, description: string, schema: object) => ({
   name,
@@ -63,15 +66,15 @@ wf.addNode("invitar", {
     "{{vars.tipo_de_unidad}}",
     "{{vars.carga}}",
     "{{vars.fecha}}",
-    "{{vars.fecha_cierre}}",
+    "{{vars.fecha_limite_cotizacion}}",
   ],
 });
 
 wf.addNode("esperar_respuesta", {
   type: "wait_for_response",
-  // Stop waiting at the bid deadline. enfa_marketplace should set this from
-  // Viaje.fecha_cierre rather than relying on a fixed 24h.
-  timeoutSeconds: 86400,
+  // Stop waiting at the bid deadline: enfa_marketplace sends segundos_para_cierre
+  // (Viaje.fecha_limite_cotizacion - now). 86400 only if the builder needs a literal.
+  timeoutSeconds: "{{vars.segundos_para_cierre}}",
 });
 
 // One agent handles price, vehicle choice, "no disponible" and the opt-out.
@@ -102,12 +105,13 @@ wf.addNode("agent_bid", {
       "Registra la cotización. Requiere tarifa Y vehiculo. Solo si el Viaje está Abierto.",
       { type: "object",
         properties: {
+          viaje:    { type: "string", description: "El Viaje de esta invitación: {{vars.viaje}}" },
           tarifa:   { type: "number", description: "Monto en MXN que cobra el transportista" },
           vehiculo: { type: "string", description: "Nombre del Vehicle, de mis_vehiculos. OBLIGATORIO." },
           tarifa_incluye_iva: { type: "boolean" },
           observaciones: { type: "string" },
         },
-        required: ["tarifa", "vehiculo"] }),
+        required: ["viaje", "tarifa", "vehiculo"] }),
 
     api("baja_notificaciones",
       "Da de baja al transportista de los avisos de cargas (reactivar:true lo reactiva). Honra la promesa del pie de la plantilla.",

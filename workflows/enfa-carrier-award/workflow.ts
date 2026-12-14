@@ -33,7 +33,9 @@
 import { Workflow } from "@kapso/workflows";
 
 const ENFA = "${ENV:ENFA_BASE_URL}";
-const AUTH = { "X-API-Key": "${ENV:ENFA_API_KEY}", "Content-Type": "application/json" };
+// K3: token of the dedicated API user (role "ENFA WhatsApp Bot"): ENFA_API_TOKEN = "<api_key>:<api_secret>".
+// If ENFA Settings.whatsapp_secreto_firma is set, each call also needs X-ENFA-Timestamp + X-ENFA-Signature.
+const AUTH = { "Authorization": "token ${ENV:ENFA_API_TOKEN}", "Content-Type": "application/json" };
 
 const wf = new Workflow({
   name: "enfa-carrier-award",

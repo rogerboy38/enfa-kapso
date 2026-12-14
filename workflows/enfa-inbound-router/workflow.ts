@@ -31,7 +31,9 @@ import { CARRIER_AGENT_PROMPT_ES } from "../../prompts/carrier-agent.es";
 const MODEL = process.env.ENFA_PROVIDER_MODEL_ID!;
 
 const ENFA = "${ENV:ENFA_BASE_URL}";
-const AUTH = { "X-API-Key": "${ENV:ENFA_API_KEY}", "Content-Type": "application/json" };
+// K3: token of the dedicated API user (role "ENFA WhatsApp Bot"): ENFA_API_TOKEN = "<api_key>:<api_secret>".
+// If ENFA Settings.whatsapp_secreto_firma is set, each call also needs X-ENFA-Timestamp + X-ENFA-Signature.
+const AUTH = { "Authorization": "token ${ENV:ENFA_API_TOKEN}", "Content-Type": "application/json" };
 
 const tool = (name: string, description: string, schema: object) => ({
   name,
@@ -63,7 +65,7 @@ const CUSTOMER_TOOLS = [
       required: ["viaje"] }),
 
   tool("aceptar_cotizacion",
-    "Adjudica el Viaje a una Cotizacion Transportista. Llama a CotizacionTransportista.aceptar(): marca Aceptada, rechaza las demás, pone el Viaje en Asignado y crea la OC y la OV. Idempotente.",
+    "Adjudica el Viaje a una Cotizacion Transportista. Llama a CotizacionTransportista.aceptar(): marca Aceptada, rechaza las demás y pone el Viaje en Asignado; Marketplace crea la OV de seguimiento y la factura de comisión, Reseller la OC y la OV en borrador. Idempotente.",
     { type: "object",
       properties: { viaje: { type: "string" }, cotizacion: { type: "string" } },
       required: ["viaje", "cotizacion"] }),

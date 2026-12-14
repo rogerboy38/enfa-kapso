@@ -9,7 +9,7 @@
       "language": "es_MX",
       "category": "UTILITY",
       "_used_by": "W2 enfa-carrier-bid → node 'invitar'",
-      "_params": ["origen", "destino", "distancia_km", "tipo_de_unidad", "carga", "fecha", "fecha_cierre"],
+      "_params": ["origen", "destino", "distancia_km", "tipo_de_unidad", "carga", "fecha", "fecha_limite_cotizacion"],
       "components": [
         {
           "type": "HEADER",
@@ -20,7 +20,7 @@
           "type": "BODY",
           "text": "Tenemos una carga para ti:\n\n📍 {{1}} → {{2}} ({{3}} km)\n🚛 Unidad: {{4}}\n📦 {{5}}\n📅 Carga: {{6}}\n\nCotizaciones cierran: {{7}}\n\n¿Te interesa? Responde con tu precio.",
           "example": {
-            "body_text": [["Querétaro, Qro.", "Monterrey, N.L.", "580", "Torton", "18 toneladas, carga seca", "20/12/2026", "18/12/2026"]]
+            "body_text": [["Querétaro, Qro.", "Monterrey, N.L.", "580", "Torton", "18 toneladas, carga seca", "20/12/2026", "18/12/2026 17:30"]]
           }
         },
         {
@@ -90,6 +90,6 @@
     "enfa_cotizacion_no_adjudicada deliberately omits the winning price. Publishing the clearing price to losers trains them to bid against it next time.",
     "The opt-out footer on enfa_nueva_carga must actually be honoured: whatsapp_opt_out on Supplier, AND the fan-out job must filter on it. Writing the field without checking it is worse than not having it.",
     "Parameters are PRE-FORMATTED STRINGS, not raw values. Format server-side: dates as dd/mm/yyyy, tarifa with thousands separators and no currency symbol (the template supplies the $), distancia_km rounded to whole km, peso rendered in TONNES for display even though peso_kg stores kilograms. The agent must never reformat these.",
-    "fecha_cierre depends on Viaje.fecha_cierre, which VM3 is building. Until it exists, enfa_nueva_carga's {{7}} has nothing to fill it — do not submit with a placeholder that looks like a real date."
+    "{{7}} is Viaje.fecha_limite_cotizacion (the bid deadline, built on feat/v5-marketplace), sent pre-formatted as dd/mm/yyyy HH:mm in the W2 variable fecha_limite_cotizacion (or 'Sin fecha límite' when the site sets 0 hours). It is NOT Viaje.fecha_cierre, which is the date the trip was closed after delivery."
   ]
 }

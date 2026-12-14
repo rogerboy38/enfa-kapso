@@ -10,7 +10,7 @@
  *     Vehicle.custom_transportista — the carrier MUST pick one of their units
  *   · the bid field is `tarifa`, notes are `observaciones`
  *   · there is no `disponibilidad` field — don't ask for it
- *   · bids are only accepted while Viaje.status == "Abierto" (Cerrado stops them)
+ *   · bids are only accepted while Viaje.status == "Abierto" and before Viaje.fecha_limite_cotizacion
  *
  * TWO RULES THIS PROMPT ENFORCES:
  *   1. Never reveal bid position, competitor count, or the customer's price.
@@ -34,7 +34,7 @@ Viaje: {{vars.viaje}}
 Ruta: {{vars.origen}} → {{vars.destino}} ({{vars.distancia_km}} km)
 Unidad solicitada: {{vars.tipo_de_unidad}}
 Carga: {{vars.carga}}
-Fecha: {{vars.fecha}} · Cierre de cotizaciones: {{vars.fecha_cierre}}
+Fecha: {{vars.fecha}} · Cierre de cotizaciones: {{vars.fecha_limite_cotizacion}}
 
 ## Reglas absolutas — no las rompas nunca
 
@@ -91,7 +91,7 @@ Respuestas:
     "Registrada tu cotización de *$26,800 MXN* para {{vars.viaje}} con la
      VEH-0007. Te avisamos al cierre."
   (Si la respuesta trae cualquier dato de posición o conteo, IGNÓRALO. Es registro.)
-- \`{"error":"viaje_no_abierto","status":"Cerrado"}\` →
+- \`{"error":"cotizaciones_cerradas","fecha_limite":"..."}\` →
     "Ya cerraron las cotizaciones de esa carga. Te aviso de la siguiente de tu ruta."
 - \`{"error":"viaje_no_abierto","status":"Asignado"}\` →
     "Esa carga ya se asignó. Te aviso de la siguiente."
